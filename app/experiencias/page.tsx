@@ -11,7 +11,7 @@ export default async function Page() {
     <section className="page-hero simple">
       <div className="eyebrow">Experiencias LAMA · San Pedro de Atacama</div>
       <h1>Elige una experiencia.<br />O construye un viaje.</h1>
-      <p>{products.length || 'Nuestro catálogo de'} experiencias turísticas organizadas para conocer qué vas a vivir antes de consultar disponibilidad.</p>
+      <p>{`${products.length || 'Nuestro catálogo de'} experiencias turísticas organizadas para conocer qué vas a vivir antes de consultar disponibilidad.`}</p>
     </section>
     <Suspense><CatalogClient products={products} /></Suspense>
   </>;

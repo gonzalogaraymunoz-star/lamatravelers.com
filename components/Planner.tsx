@@ -144,7 +144,7 @@ export default function Planner(){
           <input aria-label="Fecha de salida" type="text" inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" maxLength={10} value={checkoutText} onChange={e=>setCheckoutText(maskDate(e.target.value))} required />
         </div>
       </div>
-      {nights!==null && <small className={styles.stay}>{nights} {nights===1?'noche':'noches'} · {nights+1} {nights+1===1?'día':'días'}</small>}
+      {nights!==null && <small className={styles.stay}>{`${nights} ${nights===1?'noche':'noches'} · ${nights+1} ${nights+1===1?'día':'días'}`}</small>}
     </div>
 
     <div className={styles.field}>

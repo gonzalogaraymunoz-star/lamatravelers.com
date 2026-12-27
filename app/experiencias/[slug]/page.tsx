@@ -171,7 +171,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
       <aside className="booking-card">
         <div className="eyebrow">Reserva aquí</div>
-        <h3>¿Quieres incluir {name} en tu viaje?</h3>
+        <h3>{`¿Quieres incluir ${name} en tu viaje?`}</h3>
         <p>Cuéntanos tus fechas y pasajeros. Te confirmamos disponibilidad y la modalidad apropiada antes de cualquier pago.</p>
         <a className="button button-dark wide" href={wa} target="_blank" rel="noreferrer">Consultar disponibilidad</a>
         <Link className="button button-outline wide" href={`/viajes-a-medida?producto=${encodeURIComponent(product.product_slug)}`}>Sumar a mi viaje</Link>

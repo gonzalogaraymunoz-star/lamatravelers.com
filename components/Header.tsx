@@ -14,7 +14,12 @@ const languages: { value: AppLanguage; label: string; title: string }[] = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { language, setLanguage } = useLanguage();
+
+  useEffect(() => { setMounted(true); }, []);
+
+  const isActive = (value: AppLanguage) => mounted && language === value;
 
   useEffect(() => {
     if (!open) return;
@@ -49,10 +54,10 @@ export default function Header() {
                 <button
                   key={option.value}
                   type="button"
-                  className={language === option.value ? styles.langActive : styles.langButton}
+                  className={isActive(option.value) ? styles.langActive : styles.langButton}
                   title={option.title}
                   aria-label={option.title}
-                  aria-pressed={language === option.value}
+                  aria-pressed={isActive(option.value)}
                   onClick={() => setLanguage(option.value)}
                 >
                   {option.label}
@@ -95,9 +100,9 @@ export default function Header() {
               <button
                 key={option.value}
                 type="button"
-                className={language === option.value ? styles.panelLangActive : ''}
+                className={isActive(option.value) ? styles.panelLangActive : ''}
                 title={option.title}
-                aria-pressed={language === option.value}
+                aria-pressed={isActive(option.value)}
                 onClick={() => setLanguage(option.value)}
               >
                 {option.label}

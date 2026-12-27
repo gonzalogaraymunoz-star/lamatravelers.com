@@ -128,8 +128,12 @@ function attachImages(
   const legacyCover = own.find((image) => image.image_role === 'cover') ?? null;
   const hero = explicitHero ?? legacyCover;
   const cover = legacyCover ?? hero;
+  // Solo fotos reales: las láminas editoriales del catálogo (con texto incrustado)
+  // viven fuera de `products/` y no se muestran en la galería de la ficha.
   const gallery = own.filter(
-    (image) => image.image_role === 'gallery' && image.storage_path !== hero?.storage_path,
+    (image) => image.image_role === 'gallery'
+      && image.storage_path.includes('/products/')
+      && image.storage_path !== hero?.storage_path,
   );
 
   return { ...product, hero, cover, gallery };
@@ -154,7 +158,12 @@ export function isPrimaryTourismProduct(product: Pick<PublicProduct, 'category' 
   return isTourismProduct(product) && !hiddenPublicVariantSlugs.has(product.product_slug);
 }
 
-export function publicGroup(product: Pick<PublicProduct, 'category'>) {
+export function isMountainProduct(product: Pick<PublicProduct, 'product_slug' | 'name'>) {
+  return product.product_slug === 'cerro_toco' || /toco|lascar|sairecabur/i.test(product.name || '');
+}
+
+export function publicGroup(product: Pick<PublicProduct, 'category' | 'product_slug' | 'name'>) {
+  if (isMountainProduct(product)) return 'Montaña';
   switch (product.category) {
     case 'Nocturno': return 'Cielo';
     case 'Tour día completo': return 'Altiplano';

@@ -19,14 +19,33 @@ function formatDate(value:string){
   return new Intl.DateTimeFormat('es-CL',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(`${value}T00:00:00Z`));
 }
 
+function maskDate(raw:string){
+  const digits=raw.replace(/\D/g,'').slice(0,8);
+  return [digits.slice(0,2),digits.slice(2,4),digits.slice(4,8)].filter(Boolean).join('/');
+}
+
+function toISO(text:string){
+  const match=text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if(!match) return '';
+  const dd=Number(match[1]);
+  const mm=Number(match[2]);
+  const iso=`${match[3]}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+  const parsed=new Date(`${iso}T00:00:00Z`);
+  if(Number.isNaN(parsed.getTime())) return '';
+  if(parsed.getUTCDate()!==dd || parsed.getUTCMonth()+1!==mm) return '';
+  return iso;
+}
+
 function makeRequestId(){
   if(typeof crypto!=='undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `req_${Date.now()}_${Math.random().toString(36).slice(2,10)}`;
 }
 
 export default function Planner(){
-  const [checkin,setCheckin]=useState('');
-  const [checkout,setCheckout]=useState('');
+  const [checkinText,setCheckinText]=useState('');
+  const [checkoutText,setCheckoutText]=useState('');
+  const checkin=toISO(checkinText);
+  const checkout=toISO(checkoutText);
   const [pax,setPax]=useState('2');
   const [interest,setInterest]=useState('Paisajes y clásicos');
   const [website,setWebsite]=useState('');
@@ -42,14 +61,17 @@ export default function Planner(){
   },[checkin,checkout]);
 
   function onCheckin(value:string){
-    setCheckin(value);
-    if(checkout && checkout<value) setCheckout('');
+    const masked=maskDate(value);
+    setCheckinText(masked);
+    const iso=toISO(masked);
+    if(checkout && iso && checkout<iso) setCheckoutText('');
   }
 
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     setStatus('');
-    if(!checkin || !checkout){setStatus('Selecciona llegada y salida.');return;}
+    if(!checkin || !checkout){setStatus('Escribe las fechas como dd/mm/aaaa.');return;}
+    if(checkin<today){setStatus('La llegada no puede ser anterior a hoy.');return;}
     if(checkout<checkin){setStatus('La salida no puede ser anterior a la llegada.');return;}
 
     if(!requestId.current) requestId.current=makeRequestId();
@@ -114,12 +136,12 @@ export default function Planner(){
       <div className={styles.dateRange}>
         <div className={styles.dateField}>
           <span>Llegada</span>
-          <input aria-label="Fecha de llegada" type="date" min={today} value={checkin} onChange={e=>onCheckin(e.target.value)} required />
+          <input aria-label="Fecha de llegada" type="text" inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" maxLength={10} value={checkinText} onChange={e=>onCheckin(e.target.value)} required />
         </div>
         <span className={styles.arrow}>→</span>
         <div className={styles.dateField}>
           <span>Salida</span>
-          <input aria-label="Fecha de salida" type="date" min={checkin || today} value={checkout} onChange={e=>setCheckout(e.target.value)} required />
+          <input aria-label="Fecha de salida" type="text" inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" maxLength={10} value={checkoutText} onChange={e=>setCheckoutText(maskDate(e.target.value))} required />
         </div>
       </div>
       {nights!==null && <small className={styles.stay}>{nights} {nights===1?'noche':'noches'} · {nights+1} {nights+1===1?'día':'días'}</small>}
